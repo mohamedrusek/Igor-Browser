@@ -1,0 +1,90 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ustawienia</title>
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--fg:#1c1c1e;--mut:#8e8e93;--line:#e5e5ea;--ctl:#e9e9ef;
+  --spring:cubic-bezier(.22,1.25,.36,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1c1e;--card:#2c2c2e;--fg:#f2f2f7;--mut:#98989f;--line:#3a3a3c;--ctl:#3d3d41}}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px "Segoe UI Variable","Segoe UI",sans-serif;padding:26px 16px 48px}
+main{max-width:620px;margin:auto}
+h1{font-size:32px;margin:0 8px 8px;letter-spacing:-.5px}
+h2{font-size:13px;font-weight:600;color:var(--mut);margin:26px 18px 8px}
+section{background:var(--card);border-radius:24px;box-shadow:0 1px 2px #0000000a,0 8px 24px #0000000a;overflow:hidden}
+label,.row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:13px 20px;min-height:30px;position:relative}
+section>*+*::before{content:"";position:absolute;top:0;left:20px;right:0;height:1px;background:var(--line)}
+small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+input[type=checkbox]{appearance:none;width:50px;height:30px;border-radius:15px;background:var(--ctl);flex:none;position:relative;cursor:pointer;margin:0}
+input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:30px;height:26px;border-radius:13px;background:#fff;box-shadow:0 2px 6px #0003}
+input[type=checkbox]:checked{background:#34c759}
+input[type=checkbox]:checked::after{transform:translateX(16px)}
+input[type=checkbox]:active::after{width:34px}
+input[type=checkbox]:checked:active::after{transform:translateX(12px)}
+.ready input[type=checkbox]{transition:background .25s}
+.ready input[type=checkbox]::after{transition:transform .45s var(--spring),width .25s var(--spring)}
+select,button{font:13px "Segoe UI";padding:7px 14px;border-radius:999px;border:0;background:var(--ctl);color:var(--fg);cursor:pointer;transition:transform .35s var(--spring),filter .2s}
+select option{background:var(--card)}
+button:hover,select:hover{filter:brightness(.96)}
+button:active{transform:scale(.93)}
+#install{background:#0a84ff;color:#fff}
+/* wjazd jak w iOS: z dołu, lekko powiększając, kartami po kolei */
+@keyframes rise{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+.in main>*{animation:rise .55s var(--spring) both;animation-delay:calc(var(--i)*35ms)}
+.still *,.still *::after{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+<main>
+<h1>Ustawienia</h1>
+<h2>Pamięć RAM</h2>
+<section>
+<div class="row"><span>Teraz zajęte<small id="tabs"></small></span><b id="ram">…</b></div>
+<label><span>Usypiaj karty w tle po</span><select data-k="suspend_secs"><option value="10">10 s</option><option value="30">30 s</option><option value="120">2 min</option><option value="600">10 min</option></select></label>
+<label><span>Zwalniaj z pamięci po<small>Karta zostaje na pasku i wczyta się po kliknięciu. Niewysłane formularze w niej przepadają.</small></span><select data-k="discard_min"><option value="5">5 min</option><option value="10">10 min</option><option value="30">30 min</option><option value="0">nigdy</option></select></label>
+<label><span>Tryb gry<small>Gdy coś działa na pełnym ekranie, karty w tle od razu idą spać.</small></span><input type="checkbox" data-k="game_mode"></label>
+<label><span>Blokuj reklamy i trackery</span><input type="checkbox" data-k="block_ads"></label>
+</section>
+<h2>Wygląd</h2>
+<section>
+<label><span>Ciemny motyw</span><input type="checkbox" data-k="dark"></label>
+<label><span>Animacje</span><input type="checkbox" data-k="animations"></label>
+</section>
+<h2>Ogólne</h2>
+<section>
+<label><span>Przywracaj karty po uruchomieniu</span><input type="checkbox" data-k="restore"></label>
+<div class="row"><span>Ciasteczka, cache i historia</span><button id="clear">Wyczyść</button></div>
+</section>
+<h2>Aktualizacje</h2>
+<section>
+<label><span>Aktualizuj automatycznie</span><input type="checkbox" data-k="auto_update"></label>
+<div class="row"><span id="status">Aktualizacje</span><span><button id="check">Sprawdź teraz</button> <button id="install" hidden>Zainstaluj i uruchom ponownie</button></span></div>
+</section>
+<h2>O programie</h2>
+<section><div class="row"><span>Igor Browser<small id="build"></small></span><b>wersja 0.1 DEV BUILD</b></div></section>
+</main>
+<script>
+const host=window.chrome.webview, $=id=>document.getElementById(id), root=document.documentElement;
+[...document.querySelector("main").children].forEach((e,i)=>e.style.setProperty("--i",i));
+const enter=()=>{root.classList.remove("in");void root.offsetWidth;root.classList.add("in")};
+enter();
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)enter()});
+for(const el of document.querySelectorAll("[data-k]"))
+  el.onchange=()=>host.postMessage({cmd:"set",key:el.dataset.k,value:el.type==="checkbox"?el.checked:Number(el.value)});
+$("check").onclick=()=>host.postMessage({cmd:"check_update"});
+$("install").onclick=()=>host.postMessage({cmd:"install_update"});
+$("clear").onclick=()=>{if(confirm("Wyczyścić dane przeglądania? Wyloguje Cię ze stron."))host.postMessage({cmd:"clear_data"})};
+host.addEventListener("message",e=>{
+  const d=e.data;
+  if(d.cleared){$("clear").textContent="Wyczyszczone";return}
+  if(!d.settings)return;
+  root.classList.toggle("still",!d.settings.animations);
+  for(const el of document.querySelectorAll("[data-k]")){
+    const v=d.settings[el.dataset.k];
+    if(el.type==="checkbox")el.checked=v;else el.value=v;
+  }
+  $("ram").textContent=d.ram+" MB";
+  $("tabs").textContent="Karty: "+d.tabs+", uśpione: "+d.asleep;
+  $("status").textContent=d.update||"Aktualizacje";
+  $("install").hidden=!d.ready;
+  $("build").textContent="kompilacja "+d.build;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>root.classList.add("ready")));
+});
+host.postMessage({cmd:"state"});
+setInterval(()=>{if(!document.hidden)host.postMessage({cmd:"state"})},3000);
+</script></html>
