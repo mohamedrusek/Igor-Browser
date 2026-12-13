@@ -1,2 +1,1 @@
-# CanionRP
-/ban
+# Igor Browser
