@@ -1,0 +1,23 @@
+
+name: release
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y mingw-w64 nsis
+      - run: rustup target add x86_64-pc-windows-gnu
+      - run: rustc --test --edition 2021 src/logic.rs -o /tmp/logic-tests && /tmp/logic-tests
+      - run: ./build.sh
+        env:
+          IGOR_BUILD: ${{ github.run_number }}
+          IGOR_UPDATE_REPO: ${{ github.repository }}
+      - run: gh release create "v0.1.${{ github.run_number }}" dist/IgorBrowser-Setup.exe --title "0.1 DEV BUILD ${{ github.run_number }}" --notes "Automatyczna kompilacja"
+        env:
+          GH_TOKEN: ${{ github.token }}
