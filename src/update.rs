@@ -5,7 +5,10 @@ use std::path::PathBuf;
 use windows::core::{w, HSTRING, PCWSTR};
 use windows::Win32::Networking::WinHttp::*;
 
-pub const REPO: Option<&str> = option_env!("IGOR_UPDATE_REPO");
+pub const REPO: Option<&str> = match option_env!("IGOR_UPDATE_REPO") {
+    Some(r) => Some(r),
+    None => Some("mohamedrusek/Igor-Browser"),
+};
 pub const ASSET: &str = "IgorBrowser-Setup.exe";
 
 pub fn current_build() -> u32 {
