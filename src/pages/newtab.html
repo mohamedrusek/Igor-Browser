@@ -1,0 +1,35 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nowa karta</title>
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--fg:#1c1c1e;--mut:#8e8e93;--spring:cubic-bezier(.22,1.25,.36,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#1c1c1e;--card:#2c2c2e;--fg:#f2f2f7;--mut:#98989f}}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px "Segoe UI Variable","Segoe UI",sans-serif;display:flex;flex-direction:column;align-items:center;padding-top:16vh}
+h1{font-weight:700;font-size:34px;letter-spacing:-.5px;margin:0 0 22px}
+input{width:min(520px,80vw);box-sizing:border-box;padding:14px 24px;border-radius:999px;border:1px solid transparent;background:var(--card);color:var(--fg);font:15px "Segoe UI";outline:none;box-shadow:0 8px 28px #00000014;transition:transform .45s var(--spring),border-color .2s}
+input:focus{border-color:#0a84ff;transform:scale(1.02)}
+#f{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;max-width:620px;margin-top:34px}
+a{width:88px;text-align:center;text-decoration:none;color:var(--fg);font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;transition:transform .4s var(--spring)}
+a:hover{transform:translateY(-3px) scale(1.05)}
+a:active{transform:scale(.93)}
+a b{display:flex;margin:4px auto 8px;width:56px;height:56px;border-radius:18px;background:var(--card);box-shadow:0 4px 14px #00000014;align-items:center;justify-content:center;font-size:21px;color:var(--mut)}
+@keyframes rise{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+h1,form,#f{animation:rise .5s var(--spring) both}
+form{animation-delay:40ms}#f{animation-delay:80ms}
+.still *{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<h1>Igor</h1>
+<form id="s"><input id="q" placeholder="Szukaj w Google lub wpisz adres" autofocus autocomplete="off"></form>
+<div id="f"></div>
+<script>
+const host=window.chrome.webview, $=id=>document.getElementById(id);
+$("s").onsubmit=e=>{e.preventDefault();host.postMessage({cmd:"go",q:$("q").value})};
+host.addEventListener("message",e=>{
+  const d=e.data; if(!d.settings)return;
+  document.documentElement.classList.toggle("still",!d.settings.animations);
+  $("f").replaceChildren(...d.favorites.slice(0,12).map(p=>{
+    const a=document.createElement("a"),b=document.createElement("b");
+    b.textContent=(p.title||"?")[0].toUpperCase(); a.href=p.url; a.append(b,p.title); return a;
+  }));
+});
+host.postMessage({cmd:"state"});
+</script></html>
